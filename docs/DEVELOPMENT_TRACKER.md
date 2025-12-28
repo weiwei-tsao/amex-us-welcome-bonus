@@ -1,6 +1,6 @@
 # AmEx Welcome Bonus Monitor - 研发追踪
 
-> 最后更新: 2024-12-27 | 当前分支: `main` | 当前阶段: **Phase 1 已完成**
+> 最后更新: 2024-12-27 | 当前分支: `main` | 当前阶段: **Phase 2 已完成**
 
 ---
 
@@ -9,7 +9,7 @@
 | Phase | 名称 | 状态 | 分支 |
 |-------|------|------|------|
 | 1 | Foundation (基础设施) | ✅ 完成 | `feature/config-loader`, `feature/logging-system` |
-| 2 | Output Layer (输出模块) | ⬜ 待开始 | `feature/notifier`, `feature/evidence-collector` |
+| 2 | Output Layer (输出模块) | ✅ 完成 | `feature/notifier`, `feature/evidence-collector` |
 | 3 | Processing Layer (处理模块) | ⬜ 待开始 | `feature/parser`, `feature/cookie-manager` |
 | 4 | Browser Layer (浏览器层) | ⬜ 待开始 | `feature/browser-manager`, `feature/session-keeper` |
 | 5 | Control Layer (控制层) | ⬜ 待开始 | `feature/network-manager`, `feature/scheduler` |
@@ -22,7 +22,7 @@
 | 里程碑 | 描述 | 状态 | 完成日期 |
 |--------|------|------|----------|
 | M1 | 配置 + 日志系统可用 | ✅ | 2024-12-27 |
-| M2 | 可发送 Telegram 通知 | ⬜ | - |
+| M2 | 可发送 Telegram 通知 | ✅ | 2024-12-27 |
 | M3 | 可解析测试 HTML | ⬜ | - |
 | M4 | 可启动浏览器访问页面 | ⬜ | - |
 | M5 | 完整调度系统 | ⬜ | - |
@@ -73,49 +73,49 @@
 
 ---
 
-## Phase 2: Output Layer ⬜
+## Phase 2: Output Layer ✅
 
-### feature/notifier ⬜
+### feature/notifier ✅
 
 ```
 分支: feature/notifier
 合并到: develop
-状态: ⬜ 待开始
+状态: ✅ 已完成并合并
 ```
 
-- [ ] 创建 `modules/notifier.py`
-- [ ] Telegram Bot 初始化
-- [ ] 文本消息发送
-- [ ] 图片消息发送 (带 caption)
-- [ ] 消息模板 (紧急/普通/警告)
-- [ ] 发送失败重试机制 (最多 3 次)
-- [ ] 速率限制处理
-- [ ] 创建 `tests/test_notifier.py`
-- [ ] Mock 测试 (不依赖真实 Bot)
-- [ ] 提交并合并到 develop
+- [x] 创建 `modules/notifier.py`
+- [x] Telegram Bot 初始化
+- [x] 文本消息发送
+- [x] 图片消息发送 (带 caption)
+- [x] 消息模板 (紧急/普通/警告)
+- [x] 发送失败重试机制 (最多 3 次)
+- [x] 速率限制处理
+- [x] 创建 `tests/test_notifier.py`
+- [x] Mock 测试 (不依赖真实 Bot)
+- [x] 提交并合并到 develop
 
-### feature/evidence-collector ⬜
+### feature/evidence-collector ✅
 
 ```
 分支: feature/evidence-collector
 合并到: develop
-状态: ⬜ 待开始
+状态: ✅ 已完成并合并
 ```
 
-- [ ] 创建 `modules/evidence_collector.py`
-- [ ] 截图保存 (全页面)
-- [ ] 截图保存 (指定区域裁剪)
-- [ ] Cookies 导出 (JSON 格式)
-- [ ] HTML 源码保存
-- [ ] metadata.json 生成
-- [ ] 目录结构管理 (按时间戳创建)
-- [ ] 创建 `tests/test_evidence_collector.py`
-- [ ] 提交并合并到 develop
+- [x] 创建 `modules/evidence_collector.py`
+- [x] 截图保存 (全页面)
+- [x] 截图保存 (指定区域裁剪)
+- [x] Cookies 导出 (JSON 格式)
+- [x] HTML 源码保存
+- [x] metadata.json 生成
+- [x] 目录结构管理 (按时间戳创建)
+- [x] 创建 `tests/test_evidence_collector.py`
+- [x] 提交并合并到 develop
 
-### Phase 2 合并 ⬜
+### Phase 2 合并 ✅
 
-- [ ] develop 合并到 main
-- [ ] 里程碑 M2 达成
+- [x] develop 合并到 main
+- [x] 里程碑 M2 达成
 
 ---
 
@@ -396,4 +396,5 @@ git checkout -b feature/<next-module>
 
 | 日期 | 变更 |
 |------|------|
+| 2024-12-27 | Phase 2 完成 (notifier, evidence-collector) |
 | 2024-12-27 | 项目初始化，Phase 1 完成 (config-loader, logging-system) |
