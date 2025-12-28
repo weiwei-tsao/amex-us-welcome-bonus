@@ -297,8 +297,9 @@ class TestEvidenceListing:
 
         assert len(screenshots) == 3
 
-    def test_list_empty(self, collector):
+    def test_list_empty(self, temp_dir: Path):
         """Test listing when empty."""
+        collector = EvidenceCollector(base_dir=temp_dir)
         packages = collector.list_evidence_packages()
         screenshots = collector.list_screenshots()
 
