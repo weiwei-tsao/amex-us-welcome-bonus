@@ -85,31 +85,6 @@ class EvidenceCollector:
         else:
             return f"{timestamp}{suffix}.png"
 
-    def save_screenshot(
-        self,
-        screenshot_data: bytes,
-        offer_value: Optional[int] = None,
-        suffix: str = "",
-    ) -> Path:
-        """
-        Save screenshot to file.
-
-        Args:
-            screenshot_data: PNG image bytes
-            offer_value: Optional offer value
-            suffix: Optional filename suffix
-
-        Returns:
-            Path to saved screenshot
-        """
-        filename = self._generate_screenshot_filename(offer_value, suffix)
-        filepath = self.screenshots_dir / filename
-
-        filepath.write_bytes(screenshot_data)
-        logger.info(f"Screenshot saved: {filepath}")
-
-        return filepath
-
     def save_screenshot_from_driver(
         self,
         driver,
@@ -126,7 +101,7 @@ class EvidenceCollector:
             Path to saved screenshot
         """
         screenshot_data = driver.get_screenshot_as_png()
-        return self.save_screenshot(screenshot_data, offer_value)
+        return self.save_screenshot(screenshot_data, offer_value=offer_value)
 
     def create_evidence_package(
         self,
@@ -340,6 +315,127 @@ class EvidenceCollector:
                 deleted += 1
 
         return deleted
+
+    def create_evidence_session(self, session_name: str) -> Path:
+        """
+        Create a new evidence session directory.
+
+        Args:
+            session_name: Name/identifier for the session
+
+        Returns:
+            Path to the created session directory
+        """
+        timestamp_id = self._generate_timestamp_id()
+        session_dir = self.evidence_dir / f"{timestamp_id}_{session_name}"
+        session_dir.mkdir(parents=True, exist_ok=True)
+        logger.info(f"Evidence session created: {session_dir}")
+        return session_dir
+
+    def save_screenshot(
+        self,
+        screenshot_data: bytes,
+        evidence_dir: Optional[Path] = None,
+        filename: str = "screenshot.png",
+        offer_value: Optional[int] = None,
+        suffix: str = "",
+    ) -> Path:
+        """
+        Save screenshot to file.
+
+        Args:
+            screenshot_data: PNG image bytes
+            evidence_dir: Directory to save in (if None, uses screenshots_dir)
+            filename: Filename to use (if evidence_dir provided)
+            offer_value: Optional offer value (used if evidence_dir is None)
+            suffix: Optional filename suffix (used if evidence_dir is None)
+
+        Returns:
+            Path to saved screenshot
+        """
+        if evidence_dir is not None:
+            # Save to specific evidence directory
+            filepath = evidence_dir / filename
+            filepath.write_bytes(screenshot_data)
+            logger.debug(f"Screenshot saved: {filepath}")
+            return filepath
+        else:
+            # Save to general screenshots directory with generated name
+            gen_filename = self._generate_screenshot_filename(offer_value, suffix)
+            filepath = self.screenshots_dir / gen_filename
+            filepath.write_bytes(screenshot_data)
+            logger.info(f"Screenshot saved: {filepath}")
+            return filepath
+
+    def save_html(
+        self,
+        html_content: str,
+        evidence_dir: Path,
+        filename: str = "page_source.html",
+    ) -> Path:
+        """
+        Save HTML content to file.
+
+        Args:
+            html_content: HTML source string
+            evidence_dir: Directory to save in
+            filename: Filename to use
+
+        Returns:
+            Path to saved file
+        """
+        filepath = evidence_dir / filename
+        filepath.write_text(html_content, encoding="utf-8")
+        logger.debug(f"HTML saved: {filepath}")
+        return filepath
+
+    def save_cookies(
+        self,
+        cookies: List[Dict],
+        evidence_dir: Path,
+        filename: str = "cookies.json",
+    ) -> Path:
+        """
+        Save cookies to JSON file.
+
+        Args:
+            cookies: List of cookie dictionaries
+            evidence_dir: Directory to save in
+            filename: Filename to use
+
+        Returns:
+            Path to saved file
+        """
+        filepath = evidence_dir / filename
+        filepath.write_text(
+            json.dumps(cookies, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        logger.debug(f"Cookies saved: {filepath}")
+        return filepath
+
+    def save_metadata(
+        self,
+        evidence_dir: Path,
+        metadata: Dict[str, Any],
+    ) -> Path:
+        """
+        Save metadata to JSON file.
+
+        Args:
+            evidence_dir: Directory to save in
+            metadata: Metadata dictionary
+
+        Returns:
+            Path to saved file
+        """
+        filepath = evidence_dir / "metadata.json"
+        filepath.write_text(
+            json.dumps(metadata, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        logger.debug(f"Metadata saved: {filepath}")
+        return filepath
 
     def cleanup_old_screenshots(
         self,

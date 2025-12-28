@@ -120,16 +120,29 @@ class OfferParser(LoggerMixin):
         "account summary",
     ]
 
-    # Block detection patterns
+    # Block detection patterns - must be specific to avoid false positives
+    # These patterns indicate the PAGE ITSELF is blocked, not just containing the word
     BLOCK_PATTERNS = [
         r"access\s+denied",
         r"403\s+forbidden",
-        r"blocked",
+        r"access.{0,20}blocked",  # "access has been blocked", "access is blocked"
+        r"blocked.{0,20}access",  # "blocked your access"
+        r"request\s+blocked",
+        r"you.{0,10}been\s+blocked",  # "you have been blocked"
         r"unusual\s+activity",
         r"verify\s+you.?re\s+human",
-        r"captcha",
-        r"robot",
         r"automated\s+access",
+        r"sorry.{0,30}can.?t\s+access",  # "sorry, you can't access"
+    ]
+
+    # Strong block indicators - if ANY of these match, it's definitely blocked
+    STRONG_BLOCK_PATTERNS = [
+        r"<title>[^<]*access\s*denied[^<]*</title>",
+        r"<title>[^<]*blocked[^<]*</title>",
+        r"<title>[^<]*403[^<]*</title>",
+        r"<h1>[^<]*access\s*denied[^<]*</h1>",
+        r"cloudflare.{0,50}blocked",
+        r"pardon\s+our\s+interruption",  # Common Imperva/Incapsula message
     ]
 
     # Error page patterns
@@ -190,6 +203,9 @@ class OfferParser(LoggerMixin):
         self._block_patterns = [
             re.compile(pattern, re.IGNORECASE) for pattern in self.BLOCK_PATTERNS
         ]
+        self._strong_block_patterns = [
+            re.compile(pattern, re.IGNORECASE) for pattern in self.STRONG_BLOCK_PATTERNS
+        ]
         self._error_patterns = [
             re.compile(pattern, re.IGNORECASE) for pattern in self.ERROR_PATTERNS
         ]
@@ -248,11 +264,53 @@ class OfferParser(LoggerMixin):
         return result
 
     def _is_blocked(self, content: str) -> bool:
-        """Check if page indicates blocked access."""
-        for pattern in self._block_patterns:
+        """
+        Check if page indicates blocked access.
+
+        Uses two-tier detection:
+        1. Strong patterns (in title, h1, or known WAF messages) = definite block
+        2. Regular patterns = only block if page lacks normal AMEX content
+        """
+        # Tier 1: Strong block indicators - if any match, definitely blocked
+        for pattern in self._strong_block_patterns:
             if pattern.search(content):
+                self.logger.debug("Strong block pattern matched")
                 return True
-        return False
+
+        # Tier 2: Regular patterns - need additional validation
+        block_matches = []
+        for pattern in self._block_patterns:
+            match = pattern.search(content)
+            if match:
+                block_matches.append(match.group(0))
+
+        if not block_matches:
+            return False
+
+        # If we have block pattern matches, verify it's not a false positive
+        # by checking if the page has normal AMEX credit card content
+        amex_content_indicators = [
+            "membership rewards",
+            "welcome bonus",
+            "annual fee",
+            "apply now",
+            "card benefits",
+            "earn points",
+        ]
+
+        amex_content_count = sum(1 for ind in amex_content_indicators if ind in content)
+
+        # If page has 2+ AMEX content indicators, it's likely a real page
+        # with incidental use of block-related words
+        if amex_content_count >= 2:
+            self.logger.debug(
+                f"Block patterns found ({block_matches}) but page has AMEX content "
+                f"({amex_content_count} indicators) - treating as false positive"
+            )
+            return False
+
+        self.logger.debug(f"Block patterns matched: {block_matches}")
+        return True
 
     def _is_error_page(self, content: str) -> bool:
         """Check if page is an error page."""

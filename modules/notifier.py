@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import tempfile
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
@@ -245,17 +246,22 @@ _浏览器已保持打开状态_
 
         return await self._send_with_retry(send)
 
-    def send_message(self, message: NotificationMessage) -> bool:
+    def send_message(self, message: Union[NotificationMessage, str]) -> bool:
         """
         Send notification message (synchronous wrapper).
 
         Args:
-            message: Notification message to send
+            message: Notification message or plain text string to send
 
         Returns:
             True if sent successfully
         """
-        return asyncio.run(self.send_message_async(message))
+        if isinstance(message, str):
+            # Plain text string - send directly
+            return asyncio.run(self._send_text_async(message))
+        else:
+            # NotificationMessage object
+            return asyncio.run(self.send_message_async(message))
 
     def send_text(self, text: str, notification_type: NotificationType = NotificationType.NORMAL) -> bool:
         """
@@ -336,6 +342,47 @@ _浏览器已保持打开状态_
             body=error_text,
         )
         return self.send_message(message)
+
+    def send_photo(
+        self,
+        photo_data: bytes,
+        caption: str = "",
+    ) -> bool:
+        """
+        Send photo with caption (synchronous).
+
+        Args:
+            photo_data: Photo bytes (PNG/JPEG)
+            caption: Optional caption text
+
+        Returns:
+            True if sent successfully
+        """
+        # Save bytes to temp file and send
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+            f.write(photo_data)
+            temp_path = Path(f.name)
+
+        try:
+            return asyncio.run(self._send_photo_async(caption, temp_path))
+        finally:
+            # Clean up temp file
+            try:
+                temp_path.unlink()
+            except Exception:
+                pass
+
+    def send_simple_message(self, text: str) -> bool:
+        """
+        Send a simple text message (synchronous).
+
+        Args:
+            text: Text message to send
+
+        Returns:
+            True if sent successfully
+        """
+        return asyncio.run(self._send_text_async(text))
 
 
 def create_notifier(config: dict) -> TelegramNotifier:
