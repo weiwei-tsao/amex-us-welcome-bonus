@@ -43,7 +43,7 @@ class StartupChecker(LoggerMixin):
     def check_config(self) -> bool:
         """Check configuration validity."""
         required_keys = [
-            "target_url",
+            "monitoring.target_url",
             "telegram.bot_token",
             "telegram.chat_id",
         ]
@@ -289,7 +289,7 @@ class AmExMonitor(LoggerMixin):
         Returns:
             Offer value if found, None otherwise
         """
-        target_url = self.config.get("target_url", "")
+        target_url = self.config.get("monitoring", {}).get("target_url", "")
         if not target_url:
             self.logger.error("No target URL configured")
             return None
@@ -331,7 +331,7 @@ class AmExMonitor(LoggerMixin):
             current_url = self._browser.get_current_url()
 
             # Parse offers
-            result: ParseResult = self._parser.parse(page_source, current_url)
+            result: ParseResult = self._parser.parse(page_source)
 
             if result.status == ParseStatus.BLOCKED:
                 self.logger.warning("Page appears to be blocked")

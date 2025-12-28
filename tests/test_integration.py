@@ -17,7 +17,9 @@ class TestStartupChecker:
     def valid_config(self) -> Dict[str, Any]:
         """Create a valid configuration."""
         return {
-            "target_url": "https://test.com",
+            "monitoring": {
+                "target_url": "https://test.com",
+            },
             "telegram": {
                 "bot_token": "test_token",
                 "chat_id": "123456",
@@ -28,7 +30,9 @@ class TestStartupChecker:
     def incomplete_config(self) -> Dict[str, Any]:
         """Create an incomplete configuration."""
         return {
-            "target_url": "https://test.com",
+            "monitoring": {
+                "target_url": "https://test.com",
+            },
         }
 
     def test_check_config_valid(self, valid_config: Dict[str, Any]):
@@ -233,7 +237,9 @@ class TestPerformCheck:
     def mock_config(self) -> Dict[str, Any]:
         """Create a mock configuration."""
         return {
-            "target_url": "https://www.americanexpress.com/test",
+            "monitoring": {
+                "target_url": "https://www.americanexpress.com/test",
+            },
             "thresholds": {
                 "evidence": 150000,
                 "notify": 200000,
@@ -257,7 +263,8 @@ class TestPerformCheck:
 
     def test_perform_check_no_url(self, monitor: AmExMonitor):
         """Test check with no target URL."""
-        monitor.config["target_url"] = ""
+        # Set empty target_url
+        monitor.config["monitoring"]["target_url"] = ""
 
         result = monitor._perform_check()
 
