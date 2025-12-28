@@ -147,6 +147,11 @@ _浏览器已保持打开状态_
             url=message.url or "",
         ).strip()
 
+    def _is_event_loop_closed_error(self, error: Exception) -> bool:
+        """Check if error is due to event loop being closed."""
+        error_str = str(error).lower()
+        return "event loop is closed" in error_str or "loop is closed" in error_str
+
     async def _send_with_retry(
         self,
         send_func,
@@ -176,14 +181,31 @@ _浏览器已保持打开状态_
                 # Rate limit - wait the specified time
                 wait_time = e.retry_after
                 logger.warning(f"Rate limited, waiting {wait_time}s")
-                await asyncio.sleep(wait_time)
+                try:
+                    await asyncio.sleep(wait_time)
+                except RuntimeError as re:
+                    if self._is_event_loop_closed_error(re):
+                        logger.debug("Event loop closed during shutdown, stopping retry")
+                        return False
+                    raise
                 last_error = e
 
             except NetworkError as e:
+                # Check if this is an event loop closed error (wrapped in NetworkError)
+                if self._is_event_loop_closed_error(e):
+                    logger.debug("Event loop closed during shutdown, stopping retry")
+                    return False
+
                 # Network error - retry with backoff
                 wait_time = self.retry_delay * (2**attempt)
                 logger.warning(f"Network error, retrying in {wait_time}s: {e}")
-                await asyncio.sleep(wait_time)
+                try:
+                    await asyncio.sleep(wait_time)
+                except RuntimeError as re:
+                    if self._is_event_loop_closed_error(re):
+                        logger.debug("Event loop closed during shutdown, stopping retry")
+                        return False
+                    raise
                 last_error = e
 
             except TelegramError as e:
