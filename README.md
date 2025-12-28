@@ -46,23 +46,27 @@ stealth_main.py              # Main entry point
 ## Installation
 
 1. Clone the repository:
+
 ```bash
 git clone https://github.com/yourusername/amex-us-welcome-bonus.git
 cd amex-us-welcome-bonus
 ```
 
 2. Create virtual environment:
+
 ```bash
 python3 -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
 3. Install dependencies:
+
 ```bash
 pip install -r requirements.txt
 ```
 
 4. Copy and configure:
+
 ```bash
 cp config.yaml.example config.yaml
 # Edit config.yaml with your settings
@@ -72,9 +76,35 @@ cp config.yaml.example config.yaml
 
 ### Telegram Setup
 
-1. Create a Telegram bot via [@BotFather](https://t.me/botfather)
-2. Get your chat ID via [@userinfobot](https://t.me/userinfobot)
-3. Update `config.yaml`:
+#### Step 1: Create a Bot and Get Token
+
+1. Open Telegram and search for **@BotFather**
+2. Send `/start` to begin
+3. Send `/newbot` to create a new bot
+4. Follow the prompts to set a name and username for your bot
+5. BotFather will provide your **bot token** (format: `123456789:ABCdefGHI...`)
+6. Copy and save this token securely
+
+> **Tip**: If you need to reset your token later, send `/mybots` to BotFather, select your bot, then choose **API Token** → **Revoke current token**
+
+#### Step 2: Get Your Chat ID
+
+1. Search for **@userinfobot** on Telegram
+2. Send it any message (e.g., `/start`)
+3. It will reply with your **Id** (a numeric value like `5555555555`)
+4. This is your `chat_id`
+
+#### Step 3: Activate the Bot
+
+**Important**: You must start a conversation with your bot before it can send you messages.
+
+1. Search for your bot by its username in Telegram
+2. Send `/start` to the bot
+3. Now your bot can send you notifications
+
+#### Step 4: Update Configuration
+
+Update `config.yaml` with your credentials:
 
 ```yaml
 telegram:
@@ -89,31 +119,31 @@ monitoring:
   target_url: 'https://www.americanexpress.com/...'
 
   schedule:
-    night:    { interval: 7200 }   # 2 hours (00:00-06:00)
-    morning:  { interval: 1800 }   # 30 min (06:00-09:00)
-    daytime:  { interval: 3600 }   # 1 hour (09:00-18:00)
-    evening:  { interval: 1800 }   # 30 min (18:00-00:00)
+    night: { interval: 7200 } # 2 hours (00:00-06:00)
+    morning: { interval: 1800 } # 30 min (06:00-09:00)
+    daytime: { interval: 3600 } # 1 hour (09:00-18:00)
+    evening: { interval: 1800 } # 30 min (18:00-00:00)
 
 thresholds:
-  alert_level_1: 200000   # Normal notification
-  alert_level_2: 250000   # Jackpot mode trigger
+  alert_level_1: 200000 # Normal notification
+  alert_level_2: 250000 # Jackpot mode trigger
 ```
 
 ### Full Configuration Options
 
-| Section | Key | Description | Default |
-|---------|-----|-------------|---------|
-| `telegram` | `bot_token` | Telegram bot token | Required |
-| `telegram` | `chat_id` | Target chat ID | Required |
-| `monitoring` | `target_url` | AmEx page URL | Required |
-| `monitoring` | `cooldown_on_error` | Cooldown after error (sec) | 1800 |
-| `monitoring` | `cooldown_on_block` | Cooldown after block (sec) | 7200 |
-| `thresholds` | `alert_level_1` | Normal alert threshold | 200000 |
-| `thresholds` | `alert_level_2` | Jackpot threshold | 250000 |
-| `browser` | `headless` | Run headless mode | false |
-| `browser` | `use_profile` | Use persistent profile | true |
-| `network` | `rotation_enabled` | Enable IP rotation | false |
-| `logging` | `level` | Log level | INFO |
+| Section      | Key                 | Description                | Default  |
+| ------------ | ------------------- | -------------------------- | -------- |
+| `telegram`   | `bot_token`         | Telegram bot token         | Required |
+| `telegram`   | `chat_id`           | Target chat ID             | Required |
+| `monitoring` | `target_url`        | AmEx page URL              | Required |
+| `monitoring` | `cooldown_on_error` | Cooldown after error (sec) | 1800     |
+| `monitoring` | `cooldown_on_block` | Cooldown after block (sec) | 7200     |
+| `thresholds` | `alert_level_1`     | Normal alert threshold     | 200000   |
+| `thresholds` | `alert_level_2`     | Jackpot threshold          | 250000   |
+| `browser`    | `headless`          | Run headless mode          | false    |
+| `browser`    | `use_profile`       | Use persistent profile     | true     |
+| `network`    | `rotation_enabled`  | Enable IP rotation         | false    |
+| `logging`    | `level`             | Log level                  | INFO     |
 
 ## Usage
 
@@ -135,12 +165,12 @@ python stealth_main.py --dry-run
 
 ### Command Line Options
 
-| Option | Description |
-|--------|-------------|
-| `-c, --config` | Path to config file (default: config.yaml) |
-| `-v, --verbose` | Enable verbose logging |
-| `--dry-run` | Run single check and exit |
-| `-h, --help` | Show help message |
+| Option          | Description                                |
+| --------------- | ------------------------------------------ |
+| `-c, --config`  | Path to config file (default: config.yaml) |
+| `-v, --verbose` | Enable verbose logging                     |
+| `--dry-run`     | Run single check and exit                  |
+| `-h, --help`    | Show help message                          |
 
 ### Running as Service
 
@@ -193,16 +223,16 @@ Using launchd (macOS):
 
 The monitor operates through these states:
 
-| State | Description |
-|-------|-------------|
-| `IDLE` | Waiting for next check |
-| `CHECKING` | Performing page check |
-| `WAITING` | Short wait between checks |
-| `BURST` | Rapid checking mode (IP change/high offer) |
-| `JACKPOT` | 250k+ detected, keeping session alive |
-| `COOLDOWN` | Recovery after error/block |
-| `PAUSED` | Manually paused |
-| `STOPPED` | Shutdown |
+| State      | Description                                |
+| ---------- | ------------------------------------------ |
+| `IDLE`     | Waiting for next check                     |
+| `CHECKING` | Performing page check                      |
+| `WAITING`  | Short wait between checks                  |
+| `BURST`    | Rapid checking mode (IP change/high offer) |
+| `JACKPOT`  | 250k+ detected, keeping session alive      |
+| `COOLDOWN` | Recovery after error/block                 |
+| `PAUSED`   | Manually paused                            |
+| `STOPPED`  | Shutdown                                   |
 
 ## Development
 
@@ -286,6 +316,7 @@ amex-us-welcome-bonus/
 ### Common Issues
 
 **Chrome not found**
+
 ```bash
 # macOS
 brew install --cask google-chrome
@@ -295,17 +326,20 @@ sudo apt install google-chrome-stable
 ```
 
 **Permission denied on profile**
+
 ```bash
 # Remove stale lock files
 rm -rf profile/SingletonLock profile/SingletonCookie profile/SingletonSocket
 ```
 
 **Telegram not sending**
+
 - Verify bot token and chat ID
 - Ensure bot is added to chat/group
 - Check network connectivity
 
 **Page blocked/Captcha**
+
 - Wait for cooldown period
 - Consider using different network
 - Reduce check frequency
