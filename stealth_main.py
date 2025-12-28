@@ -19,7 +19,7 @@ from modules.config import Config, load_config
 from modules.cookie_manager import CookieManager, create_cookie_manager
 from modules.evidence_collector import EvidenceCollector, create_evidence_collector
 from modules.exceptions import ConfigError
-from modules.logger import LoggerMixin, setup_logger
+from modules.logger import LoggerMixin, log_session_end, log_session_start, setup_logger
 from modules.network_manager import NetworkManager, create_network_manager
 from modules.notifier import TelegramNotifier, create_notifier
 from modules.parser import OfferParser, ParseResult, ParseStatus, create_parser
@@ -172,6 +172,9 @@ class AmExMonitor(LoggerMixin):
                 max_file_size=log_config.get("max_file_size", "10MB"),
                 backup_count=log_config.get("backup_count", 5),
             )
+
+            # Log session start with visible separator
+            log_session_start()
 
             # Run startup checks
             checker = StartupChecker(self.config)
@@ -473,9 +476,7 @@ class AmExMonitor(LoggerMixin):
             sys.exit(1)
 
         self._running = True
-        self.logger.info("=" * 50)
         self.logger.info("AmEx Welcome Bonus Monitor Started")
-        self.logger.info("=" * 50)
 
         # Send startup notification
         if self._notifier:
@@ -528,6 +529,9 @@ class AmExMonitor(LoggerMixin):
                 pass
 
         self.logger.info("Shutdown complete")
+
+        # Log session end with visible separator
+        log_session_end()
 
 
 def main():

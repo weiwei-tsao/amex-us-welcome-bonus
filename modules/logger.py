@@ -3,9 +3,14 @@
 import logging
 import os
 import sys
+import uuid
+from datetime import datetime
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Optional, Union
+
+# Global session ID for tracking
+_session_id: Optional[str] = None
 
 # ANSI color codes for terminal output
 COLORS = {
@@ -214,3 +219,76 @@ def configure_from_dict(config: dict) -> logging.Logger:
         max_file_size=config.get("max_file_size", "10MB"),
         backup_count=config.get("backup_count", 5),
     )
+
+
+def get_session_id() -> str:
+    """Get the current session ID, generating one if needed."""
+    global _session_id
+    if _session_id is None:
+        _session_id = uuid.uuid4().hex[:8].upper()
+    return _session_id
+
+
+def log_session_start(logger: Optional[logging.Logger] = None) -> str:
+    """
+    Log a visible session start separator.
+
+    This helps identify the beginning of each program run in the log file.
+
+    Args:
+        logger: Logger to use. If None, uses the main monitor logger.
+
+    Returns:
+        The session ID for this run.
+    """
+    if logger is None:
+        logger = get_logger()
+
+    session_id = get_session_id()
+    now = datetime.now()
+
+    # Create a visually distinct session header
+    separator = "═" * 70
+    header_lines = [
+        "",
+        separator,
+        f"  SESSION START: {session_id}",
+        f"  Time: {now.strftime('%Y-%m-%d %H:%M:%S')}",
+        separator,
+    ]
+
+    for line in header_lines:
+        logger.info(line)
+
+    return session_id
+
+
+def log_session_end(logger: Optional[logging.Logger] = None) -> None:
+    """
+    Log a visible session end separator.
+
+    Args:
+        logger: Logger to use. If None, uses the main monitor logger.
+    """
+    global _session_id
+
+    if logger is None:
+        logger = get_logger()
+
+    session_id = _session_id or "UNKNOWN"
+    now = datetime.now()
+
+    separator = "─" * 70
+    footer_lines = [
+        separator,
+        f"  SESSION END: {session_id}",
+        f"  Time: {now.strftime('%Y-%m-%d %H:%M:%S')}",
+        separator,
+        "",
+    ]
+
+    for line in footer_lines:
+        logger.info(line)
+
+    # Reset session ID for next run
+    _session_id = None
