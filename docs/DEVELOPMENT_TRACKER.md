@@ -1,6 +1,6 @@
 # AmEx Welcome Bonus Monitor - 研发追踪
 
-> 最后更新: 2024-12-27 | 当前分支: `main` | 当前阶段: **Phase 4 已完成**
+> 最后更新: 2024-12-27 | 当前分支: `main` | 当前阶段: **Phase 5 已完成**
 
 ---
 
@@ -12,7 +12,7 @@
 | 2 | Output Layer (输出模块) | ✅ 完成 | `feature/notifier`, `feature/evidence-collector` |
 | 3 | Processing Layer (处理模块) | ✅ 完成 | `feature/parser`, `feature/cookie-manager` |
 | 4 | Browser Layer (浏览器层) | ✅ 完成 | `feature/browser-manager`, `feature/session-keeper` |
-| 5 | Control Layer (控制层) | ⬜ 待开始 | `feature/network-manager`, `feature/scheduler` |
+| 5 | Control Layer (控制层) | ✅ 完成 | `feature/network-manager`, `feature/scheduler` |
 | 6 | Integration (集成) | ⬜ 待开始 | `feature/main-integration` |
 
 ---
@@ -25,7 +25,7 @@
 | M2 | 可发送 Telegram 通知 | ✅ | 2024-12-27 |
 | M3 | 可解析测试 HTML | ✅ | 2024-12-27 |
 | M4 | 可启动浏览器访问页面 | ✅ | 2024-12-27 |
-| M5 | 完整调度系统 | ⬜ | - |
+| M5 | 完整调度系统 | ✅ | 2024-12-27 |
 | M6 | 可运行完整监控流程 | ⬜ | - |
 
 ---
@@ -212,46 +212,48 @@
 
 ---
 
-## Phase 5: Control Layer ⬜
+## Phase 5: Control Layer ✅
 
-### feature/network-manager ⬜
+### feature/network-manager ✅
 
 ```
 分支: feature/network-manager
 合并到: develop
-状态: ⬜ 待开始
+状态: ✅ 已完成并合并
 ```
 
-- [ ] 创建 `modules/network_manager.py`
-- [ ] 网络接口检测 (macOS)
-- [ ] IP 轮换 (round-robin)
-- [ ] DNS 缓存刷新 (`dscacheutil -flushcache`)
-- [ ] IP 变更验证
-- [ ] 接口可用性检测
-- [ ] 创建 `tests/test_network_manager.py`
-- [ ] 提交并合并到 develop
+- [x] 创建 `modules/network_manager.py`
+- [x] 网络接口检测 (macOS/Windows/Linux)
+- [x] IP 轮换策略 (round-robin/random/priority)
+- [x] DNS 缓存刷新 (跨平台支持)
+- [x] IP 变更验证
+- [x] 接口可用性检测
+- [x] 接口类型分类 (Ethernet/WiFi/Hotspot/VPN)
+- [x] 创建 `tests/test_network_manager.py` (42 tests)
+- [x] 提交并合并到 develop
 
-### feature/scheduler ⬜
+### feature/scheduler ✅
 
 ```
 分支: feature/scheduler
 合并到: develop
-状态: ⬜ 待开始
+状态: ✅ 已完成并合并
 ```
 
-- [ ] 创建 `modules/scheduler.py`
-- [ ] 时段感知调度 (night/morning/daytime/evening)
-- [ ] 突发模式 (Burst Mode)
-- [ ] 错误冷却机制
-- [ ] 状态机实现 (空闲/检测中/Jackpot)
-- [ ] Jackpot 模式触发
-- [ ] 创建 `tests/test_scheduler.py`
-- [ ] 提交并合并到 develop
+- [x] 创建 `modules/scheduler.py`
+- [x] 时段感知调度 (night/morning/daytime/evening)
+- [x] 突发模式 (Burst Mode) - 200k+ 触发
+- [x] 错误冷却机制 (error/block 不同时长)
+- [x] 状态机实现 (8 种状态)
+- [x] Jackpot 模式触发 (250k+)
+- [x] 事件回调系统
+- [x] 创建 `tests/test_scheduler.py` (74 tests)
+- [x] 提交并合并到 develop
 
-### Phase 5 合并 ⬜
+### Phase 5 合并 ✅
 
-- [ ] develop 合并到 main
-- [ ] 里程碑 M5 达成
+- [x] develop 合并到 main
+- [x] 里程碑 M5 达成
 
 ---
 
@@ -396,6 +398,7 @@ git checkout -b feature/<next-module>
 
 | 日期 | 变更 |
 |------|------|
+| 2024-12-27 | Phase 5 完成 (network-manager, scheduler) |
 | 2024-12-27 | Phase 4 完成 (browser-manager, session-keeper) |
 | 2024-12-27 | Phase 3 完成 (parser, cookie-manager) |
 | 2024-12-27 | Phase 2 完成 (notifier, evidence-collector) |
