@@ -1,0 +1,81 @@
+# AmEx Welcome Bonus Monitor Configuration
+# Copy this file to config.yaml and fill in your values
+
+telegram:
+  bot_token: 'your_bot_token_here'
+  chat_id: 'your_chat_id_here'
+
+monitoring:
+  target_url: 'https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-platinum-credit-card-amex/'
+
+  # Time-aware detection schedule
+  schedule:
+    night:      # 00:00 - 06:00
+      interval: 7200  # 2 hours
+    morning:    # 06:00 - 09:00
+      interval: 1800  # 30 minutes
+    daytime:    # 09:00 - 18:00
+      interval: 3600  # 1 hour
+    evening:    # 18:00 - 00:00
+      interval: 1800  # 30 minutes
+
+  # Burst mode settings
+  burst_mode:
+    enabled: true
+    trigger: 'ip_change'
+    check_count: 3
+    interval_seconds: 90
+
+  cooldown_on_error: 1800   # 30 minutes
+  cooldown_on_block: 7200   # 2 hours
+
+thresholds:
+  alert_level_1: 200000     # Normal notification
+  alert_level_2: 250000     # Urgent notification + Jackpot mode
+
+jackpot_mode:
+  keepalive_interval: 300   # 5 minutes
+  max_keepalive_hours: 4
+  save_cookies: true
+  save_screenshot: true
+  save_html: true
+  verify_cookies: true
+
+cookie_management:
+  mode: 'selective'
+  clear_domains:
+    - 'americanexpress.com'
+    - '.americanexpress.com'
+  preserve_domains:
+    - 'google.com'
+    - 'amazon.com'
+  clear_localstorage: true
+  clear_sessionstorage: true
+
+network:
+  rotation_enabled: false
+  interfaces:
+    - name: 'Wi-Fi'
+      interface_id: 'en0'
+      type: 'home_broadband'
+  rotation_strategy: 'round_robin'
+
+browser:
+  headless: false
+  use_profile: true
+  profile_path: './profile'
+  window_sizes:
+    - [1920, 1080]
+    - [1440, 900]
+    - [1536, 864]
+
+remote_access:
+  check_on_startup: true
+  check_interval: 3600
+  chrome_remote_desktop: true
+  alert_if_unavailable: true
+
+logging:
+  level: INFO
+  max_file_size: 10MB
+  backup_count: 5

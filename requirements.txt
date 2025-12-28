@@ -1,0 +1,4 @@
+undetected-chromedriver>=3.5.0
+python-telegram-bot>=20.0
+PyYAML>=6.0
+schedule>=1.2.0

@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+ENV/
+env/
+.egg-info/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Project specific
+data/history.db
+data/screenshots/*
+data/evidence/*
+profile/*
+logs/*
+config.yaml
+
+# Keep directory structure
+!data/screenshots/.gitkeep
+!data/evidence/.gitkeep
+!profile/.gitkeep
+!logs/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+*.env
+.env
