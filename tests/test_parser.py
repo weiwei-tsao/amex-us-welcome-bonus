@@ -195,6 +195,32 @@ class TestErrorDetection:
 
         assert result.status == ParseStatus.BLOCKED
 
+    def test_no_false_positive_on_legitimate_page(self, parser: OfferParser):
+        """Test that legitimate AMEX pages with incidental 'blocked' words don't trigger false positive."""
+        # Simulate a real AMEX page that contains "blocked" in cookie/privacy text
+        html_with_blocked_word = """
+        <html>
+        <head><title>American Express Business Platinum Card</title></head>
+        <body>
+            <h1>The Business Platinum Card from American Express</h1>
+            <p>Welcome Bonus: Earn 150,000 Membership Rewards points</p>
+            <p>after you spend $20,000 within the first 3 months.</p>
+            <p>Annual Fee: $695</p>
+            <button>Apply Now</button>
+            <div class="cookie-notice">
+                Some cookies may be blocked by your browser settings.
+            </div>
+            <p>Card benefits include travel rewards and more.</p>
+        </body>
+        </html>
+        """
+        result = parser.parse(html_with_blocked_word)
+
+        # Should NOT be blocked - it's a legitimate page
+        assert result.status != ParseStatus.BLOCKED
+        assert result.status == ParseStatus.SUCCESS
+        assert 150000 in result.offers
+
     def test_detect_error_page(self, parser: OfferParser, sample_error: str):
         """Test detecting error page."""
         result = parser.parse(sample_error)
